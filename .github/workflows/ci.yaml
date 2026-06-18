@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: windows-2025
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: npm build
+        run: npm ci && npm run build
+
+      - name: setup wdk7
+        id: wdk7
+        uses: tinysec/setup-wdk7@v1
+
+      - name: setup dxsdk
+        id: dxsdk
+        uses: ./
+        with:
+          arch: x64
+
+      - name: e2e cmake
+        shell: cmd
+        run: |
+          cmake -S test\e2e\cmake -B build-e2e -G "${{ steps.wdk7.outputs.cmake-generator }}" ^
+            -DCMAKE_TOOLCHAIN_FILE="${{ steps.wdk7.outputs.toolchain-file }}" ^
+            -DWDK7_ARCH=amd64 ^
+            -DDXSDK_ROOT="${{ steps.dxsdk.outputs.root }}"
+          cmake --build build-e2e

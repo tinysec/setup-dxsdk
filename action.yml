@@ -1,0 +1,51 @@
+name: setup-dxsdk
+description: Detect, download, cache, and expose the legacy DirectX SDK June 2010.
+
+inputs:
+  root:
+    description: Explicit DirectX SDK June 2010 root. Overrides environment probing when valid.
+    default: ""
+  arch:
+    description: Active library/tool architecture for outputs. Supported values are x64 and x86.
+    default: "x64"
+  download-url:
+    description: Optional DXSDK_Jun10.exe URL list. Separate multiple URLs with newlines, commas, or semicolons. The built-in Microsoft URL is tried after these URLs.
+    default: ""
+  sha512:
+    description: Optional expected SHA-512 for DXSDK_Jun10.exe. When empty, known Microsoft hashes for the June 2010 SDK installer are accepted.
+    default: ""
+  repair-s1023:
+    description: Retry installation after removing conflicting Visual C++ 2010 SP1 redistributables when the DirectX SDK installer fails with the known S1023 path.
+    default: "true"
+
+outputs:
+  found:
+    description: true when a usable DirectX SDK June 2010 tree was found or prepared.
+  root:
+    description: Resolved DirectX SDK June 2010 root.
+  source:
+    description: "Resolution source: input, environment, cache, default, or download."
+  cache-hit:
+    description: true when an existing cached DirectX SDK tree was reused.
+  include-dir:
+    description: DirectX SDK Include directory.
+  library-dir:
+    description: DirectX SDK active architecture library directory.
+  lib-x86:
+    description: DirectX SDK x86 library directory.
+  lib-x64:
+    description: DirectX SDK x64 library directory.
+  utilities-dir:
+    description: DirectX SDK active architecture utilities directory.
+  utilities-x86:
+    description: DirectX SDK x86 utilities directory.
+  utilities-x64:
+    description: DirectX SDK x64 utilities directory.
+  cmake-module-dir:
+    description: Absolute path to the bundled CMake module directory.
+  dxsdk-cmake-file:
+    description: Absolute path to the bundled dxsdk.cmake module.
+
+runs:
+  using: node24
+  main: dist/index.js
